@@ -2,7 +2,11 @@
 package score
 
 import (
+	"bytes"
 	"errors"
+	"image"
+	"image/color"
+	"image/png"
 	"io"
 	"math"
 	"math/rand"
@@ -10,6 +14,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	_ "golang.org/x/image/webp"
 
 	"github.com/FloatTech/AnimeAPI/wallet"
 	"github.com/FloatTech/floatbox/file"
@@ -324,19 +330,86 @@ func getrank(count int) int {
 func initPic(picFile string, uid int64) (avatar []byte, err error) {
 	defer process.SleepAbout1sTo2s()
 	avatar, err = web.GetData("https://q4.qlogo.cn/g?b=qq&nk=" + strconv.FormatInt(uid, 10) + "&s=640")
-	if err != nil {
+	if err != nil || !isImage(avatar) {
+		log.Warn("[score:get avatar error]:", err)
+		avatar = placeholderAvatar()
+		err = nil
+	}
+	if file.IsExist(picFile) && isImageFile(picFile) {
 		return
 	}
-	if file.IsExist(picFile) {
-		return
-	}
-	data, err := web.RequestDataWith(web.NewDefaultClient(), backgroundURL, "GET", referer, web.RandUA(), nil)
-	if err == nil {
+	// 删除损坏或格式不支持的旧缓存，避免同一用户当天反复失败
+	_ = os.Remove(picFile)
+	data, derr := web.RequestDataWith(web.NewDefaultClient(), backgroundURL, "GET", referer, web.RandUA(), nil)
+	if derr == nil && isImage(data) {
 		return avatar, os.WriteFile(picFile, data, 0644)
 	}
-	// 获取网络图片失败，使用本地已有的图片
-	log.Error("[score:get online img error]:", err)
-	return avatar, copyImage(picFile)
+	if derr != nil {
+		log.Error("[score:get online img error]:", derr)
+	} else {
+		log.Warn("[score:get online img error]: 返回内容不是图片, 尝试本地背景")
+	}
+	if err = copyImage(picFile); err != nil {
+		log.Warn("[score:copy local img error]:", err)
+		return avatar, writePlaceholderBackground(picFile)
+	}
+	return avatar, nil
+}
+
+// isImage 检查字节流是否为可解码图片
+func isImage(data []byte) bool {
+	if len(data) == 0 {
+		return false
+	}
+	_, _, err := image.Decode(bytes.NewReader(data))
+	return err == nil
+}
+
+// isImageFile 检查文件是否为可解码图片
+func isImageFile(path string) bool {
+	f, err := os.Open(path)
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+	_, _, err = image.Decode(f)
+	return err == nil
+}
+
+// placeholderAvatar 生成兜底头像，避免头像下载失败导致整张签到图失败
+func placeholderAvatar() []byte {
+	img := image.NewRGBA(image.Rect(0, 0, 200, 200))
+	for y := 0; y < 200; y++ {
+		for x := 0; x < 200; x++ {
+			img.SetRGBA(x, y, color.RGBA{R: 120, G: 160, B: 220, A: 255})
+		}
+	}
+	var buf bytes.Buffer
+	_ = png.Encode(&buf, img)
+	return buf.Bytes()
+}
+
+// writePlaceholderBackground 生成兜底渐变背景，保证签到图一定可以渲染
+func writePlaceholderBackground(path string) error {
+	img := image.NewRGBA(image.Rect(0, 0, 1280, 720))
+	for y := 0; y < 720; y++ {
+		t := float64(y) / 719
+		c := color.RGBA{
+			R: uint8(80 + 60*t),
+			G: uint8(120 + 80*t),
+			B: uint8(200 - 40*t),
+			A: 255,
+		}
+		for x := 0; x < 1280; x++ {
+			img.SetRGBA(x, y, c)
+		}
+	}
+	f, err := os.Create(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	return png.Encode(f, img)
 }
 
 // trySendImage 发送本地生成的签到图（相对 BOTPATH 的路径）。
@@ -366,12 +439,14 @@ func copyImage(picFile string) (err error) {
 		return err
 	}
 
-	// 随机取10次图片，取到图片就break退出
-	imgNum := len(files)
+	// 打乱后挑第一张可解码的本地 png，跳过损坏或格式不支持的文件
+	rand.Shuffle(len(files), func(i, j int) { files[i], files[j] = files[j], files[i] })
 	var validFile string
-	for i := 0; i < len(files) && i < 10; i++ {
-		imgFile := files[rand.Intn(imgNum)]
-		if !imgFile.IsDir() && strings.HasSuffix(imgFile.Name(), ".png") && !strings.HasSuffix(imgFile.Name(), "signin.png") {
+	for _, imgFile := range files {
+		if imgFile.IsDir() || !strings.HasSuffix(imgFile.Name(), ".png") || strings.HasSuffix(imgFile.Name(), "signin.png") {
+			continue
+		}
+		if isImageFile(cachePath + imgFile.Name()) {
 			validFile = imgFile.Name()
 			break
 		}
