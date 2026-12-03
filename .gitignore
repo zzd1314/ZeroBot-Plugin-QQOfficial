@@ -24,6 +24,8 @@ plugin/*/data/control/
 plugin/*/data/Font/
 plugin/*/data/hyperv/
 plugin/*/data/official/
+plugin/*/data/score/
+plugin/*/data/wallet/
 
 # 本地工具配置
 /.trae/
