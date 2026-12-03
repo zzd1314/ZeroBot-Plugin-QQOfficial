@@ -95,7 +95,7 @@ func TestBadgeCorruptStore(t *testing.T) {
 
 // TestUsageDetailsForNewPlugins 新插件必须有四分区详细用法
 func TestUsageDetailsForNewPlugins(t *testing.T) {
-	for _, name := range []string{"hyperv", "splayer"} {
+	for _, name := range []string{"shindan", "splayer"} {
 		ss, ok := usageDetails[name]
 		if !ok {
 			t.Fatalf("usageDetails 缺少 %s", name)
