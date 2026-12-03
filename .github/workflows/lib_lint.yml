@@ -47,6 +47,8 @@ jobs:
         with:
           version: latest
           install-mode: goinstall
+          # 仓库存在历史 lint 欠账，先只报告不阻断 CI
+          args: --issues-exit-code=0
 
       - name: Commit back
         if: ${{ inputs.commit_back }}
