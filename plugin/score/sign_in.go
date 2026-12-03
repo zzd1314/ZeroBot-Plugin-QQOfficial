@@ -34,8 +34,10 @@ import (
 )
 
 const (
-	backgroundURL = "https://uapis.cn/api/v1/random/image?category=acg&type=pc"
-	referer       = "https://weibo.com/"
+	// Elaina Cat 随机图片 API：/random/pc 固定返回横屏壁纸（实测均为 JPEG）
+	// 旧接口 uapis.cn 会随机返回 AVIF，Go 无法解码，导致签到图生成失败
+	backgroundURL = "https://api.elaina.cat/random/pc"
+	referer       = "https://api.elaina.cat/"
 	signinMax     = 1
 	// SCOREMAX 分数上限定为1200
 	SCOREMAX = 1200
