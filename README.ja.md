@@ -123,7 +123,7 @@ GitHub Releases からプラットフォーム別のアーカイブを取得し�
 ### 方法 2：ソースからビルド
 
 ```bash
-git clone https://github.com/<your-name>/ZeroBot-Plugin-QQOfficial.git
+git clone https://github.com/zzd1314/ZeroBot-Plugin-QQOfficial.git
 cd ZeroBot-Plugin-QQOfficial
 
 # Windows

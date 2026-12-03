@@ -122,7 +122,7 @@ Put `config.json` next to the executable and run:
 ### Option 2: Build from Source
 
 ```bash
-git clone https://github.com/<your-name>/ZeroBot-Plugin-QQOfficial.git
+git clone https://github.com/zzd1314/ZeroBot-Plugin-QQOfficial.git
 cd ZeroBot-Plugin-QQOfficial
 
 # Windows
