@@ -106,6 +106,3 @@ require (
 replace modernc.org/sqlite => github.com/fumiama/sqlite3 v1.29.10-simp
 
 replace modernc.org/libc => github.com/fumiama/libc v0.0.0-20240530081950-6f6d8586b5c5
-
-// 本地补全 Blur GPU kernel 的 gg（待上游合并后移除）
-replace github.com/FloatTech/gg => C:/Users/Administrator/go/src/FloatTech/gg
