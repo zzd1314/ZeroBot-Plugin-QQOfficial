@@ -510,8 +510,10 @@ func (d *Driver) handlePayload(payload []byte, handler func([]byte, zero.APICall
 		case "INTERACTION_CREATE":
 			// 消息按钮点击（type=11）与单聊快捷菜单（type=12）必须在 5 秒内
 			// 调用 PUT /interactions/{id}，否则客户端会一直显示 loading。
+			// 被动消息的 event_id 取自网关事件最外层的 id，而不是互动事件体里的 id，
+			// 两者在部分场景下并不相同。
 			if data := rsp.Get("d"); isJoinReviewInteraction(data) {
-				go d.handleJoinReviewInteraction(data)
+				go d.handleJoinReviewInteraction(data, rsp.Get("id").String())
 			} else {
 				go d.ackInteraction(data)
 			}

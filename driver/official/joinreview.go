@@ -153,7 +153,7 @@ func isJoinReviewInteraction(data gjson.Result) bool {
 // handleJoinReviewInteraction 处理「同意/拒绝」按钮点击：
 // 先回应互动事件；投票模式下交给注册的处理器记账，达到阈值后再执行审批；
 // 未注册处理器或非投票群时按管理员点击直接审批。
-func (d *Driver) handleJoinReviewInteraction(data gjson.Result) {
+func (d *Driver) handleJoinReviewInteraction(data gjson.Result, envelopeID string) {
 	d.ackInteraction(data)
 
 	groupOpenID := data.Get("group_openid").String()
@@ -189,11 +189,11 @@ func (d *Driver) handleJoinReviewInteraction(data gjson.Result) {
 		})
 		if res.Handled {
 			if strings.TrimSpace(res.Reply) != "" {
-				d.postEventText(ctx, groupOpenID, res.Reply, interactionID)
+				d.postEventText(ctx, groupOpenID, res.Reply, interactionID, envelopeID)
 			}
 			if res.Final == "approve" || res.Final == "decline" {
 				if err := d.applyJoinRequest(ctx, groupOpenID, btn.MemberOpenID, btn.JoinRequest, res.Final); err != nil {
-					d.postEventText(ctx, groupOpenID, "⚠️ 审批失败："+err.Error(), interactionID)
+					d.postEventText(ctx, groupOpenID, "⚠️ 审批失败："+err.Error(), interactionID, envelopeID)
 				}
 			}
 			return
@@ -203,19 +203,19 @@ func (d *Driver) handleJoinReviewInteraction(data gjson.Result) {
 	// 投票卡片的按钮对所有人开放，若所在群已切回管理员模式则不能直接审批，
 	// 否则普通成员点击旧卡片即可放人入群。
 	if btn.Mode == "vote" {
-		d.postEventText(ctx, groupOpenID, "该入群申请为投票卡片，当前设置下无法直接审批，请让申请人重新申请", interactionID)
+		d.postEventText(ctx, groupOpenID, "该入群申请为投票卡片，当前设置下无法直接审批，请让申请人重新申请", interactionID, envelopeID)
 		return
 	}
 
 	if err := d.applyJoinRequest(ctx, groupOpenID, btn.MemberOpenID, btn.JoinRequest, btn.Op); err != nil {
-		d.postEventText(ctx, groupOpenID, "⚠️ 审批失败："+err.Error(), interactionID)
+		d.postEventText(ctx, groupOpenID, "⚠️ 审批失败："+err.Error(), interactionID, envelopeID)
 		return
 	}
 	result := "✅ 已同意该入群申请"
 	if btn.Op == "decline" {
 		result = "❌ 已拒绝该入群申请"
 	}
-	d.postEventText(ctx, groupOpenID, result, interactionID)
+	d.postEventText(ctx, groupOpenID, result, interactionID, envelopeID)
 }
 
 // applyJoinRequest 调用官方审批接口，同意或拒绝一条入群申请。
@@ -237,20 +237,48 @@ func (d *Driver) applyJoinRequest(ctx context.Context, groupOpenID, memberOpenID
 }
 
 // postEventText 使用互动事件 id 被动回复一条文本消息（群聊）。
-func (d *Driver) postEventText(ctx context.Context, groupOpenID, text, eventID string) {
+// postEventText 被动回复一条群文本消息。
+//
+// QQ 文档要求 event_id 取「事件最外层的 id」，但不同场景下互动事件体里的 id
+// 与网关外层 id 并不总是一致。这里依次尝试传入的候选 event_id；若平台仍判定
+// event_id 无效，则退化为不带 event_id 的主动消息，保证审批结果一定可见。
+// 非 event_id 类错误（网络超时等）直接返回，避免重复发送。
+func (d *Driver) postEventText(ctx context.Context, groupOpenID, text string, eventIDs ...string) {
 	if groupOpenID == "" || strings.TrimSpace(text) == "" {
 		return
+	}
+	path := "/v2/groups/" + url.PathEscape(groupOpenID) + "/messages"
+	seen := make(map[string]bool, len(eventIDs))
+	var lastErr error
+	for _, eventID := range eventIDs {
+		eventID = strings.TrimSpace(eventID)
+		if eventID == "" || seen[eventID] {
+			continue
+		}
+		seen[eventID] = true
+		body := map[string]any{
+			"msg_type": 0,
+			"content":  text,
+			"event_id": eventID,
+		}
+		if _, _, err := d.apiRequest(ctx, http.MethodPost, path, body); err == nil {
+			d.sent.Add(1)
+			return
+		} else {
+			lastErr = err
+			if !strings.Contains(err.Error(), "event_id") {
+				log.Warnf("[official] 发送进群审核结果失败: %v", err)
+				return
+			}
+			log.Warnf("[official] event_id=%s 被动回复失败: %v", eventID, err)
+		}
 	}
 	body := map[string]any{
 		"msg_type": 0,
 		"content":  text,
 	}
-	if eventID != "" {
-		body["event_id"] = eventID
-	}
-	if _, _, err := d.apiRequest(ctx, http.MethodPost,
-		"/v2/groups/"+url.PathEscape(groupOpenID)+"/messages", body); err != nil {
-		log.Warnf("[official] 发送进群审核结果失败: %v", err)
+	if _, _, err := d.apiRequest(ctx, http.MethodPost, path, body); err != nil {
+		log.Warnf("[official] 发送进群审核结果失败: %v (event_id 错误: %v)", err, lastErr)
 		return
 	}
 	d.sent.Add(1)
