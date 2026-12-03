@@ -1,0 +1,34 @@
+{
+  "mode": "qbot",
+  "zero": {
+    "nickname": ["亚托莉", "ATRI"],
+    "command_prefix": "/",
+    "super_users": [],
+    "ring_len": 4096,
+    "latency": 233000000,
+    "max_process_time": 240000000000,
+    "mark_message": true
+  },
+  "ws": [],
+  "wss": null,
+  "official": {
+    "app_id": "",
+    "client_secret": "",
+    "app_token": "",
+    "sandbox": false,
+    "intents": 33554432,
+    "self_id": 0,
+    "nickname": [],
+    "superuser_openids": [],
+    "user_map": {},
+    "group_map": {},
+    "token_url": "",
+    "api_base": "",
+    "gateway_url": "",
+    "proxy": "",
+    "disable_openid_log": false,
+    "reconnect_ms": 3000,
+    "all_messages_to_me": false
+  },
+  "force_base64_file": false
+}

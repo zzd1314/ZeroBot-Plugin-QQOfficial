@@ -1,0 +1,29 @@
+name: PushLint
+on:
+  push:
+    branches:
+      - master
+    tags:
+      - 'v*'
+jobs:
+  golangci:
+    # lint 已在 master push 时执行；tag push 只保留 Release，避免滚动版 golangci-lint 偶发红叉
+    if: ${{ github.ref == 'refs/heads/master' }}
+    uses: ./.github/workflows/lib_lint.yml
+    with:
+      ref: master
+      commit_back: true
+
+  runmain:
+    needs: golangci
+    if: ${{ !contains(github.event.pull_request.title, '.go') }}
+    uses: ./.github/workflows/lib_run.yml
+    with:
+      ref: master
+
+  build:
+    needs: [runmain]
+    uses: ./.github/workflows/lib_build.yml
+    with:
+      prefix: "zbp_"
+      upload_artifact: true

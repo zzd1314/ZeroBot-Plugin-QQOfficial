@@ -1,0 +1,62 @@
+version: 2
+project_name: zbpq
+
+env:
+  - GO111MODULE=on
+
+before:
+  hooks:
+    - go mod tidy
+    - go generate ./...
+    - go install github.com/tc-hib/go-winres@latest
+    - go-winres make
+
+builds:
+  - id: zbpq
+    env:
+      - CGO_ENABLED=0
+      - GO111MODULE=on
+    goos:
+      - windows
+      - linux
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    ignore:
+      # go-winres 目前只生成了 amd64 的 Windows 资源，先不发布 Windows arm64
+      - goos: windows
+        goarch: arm64
+    mod_timestamp: "{{ .CommitTimestamp }}"
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w
+
+archives:
+  - id: zbpq
+    formats:
+      - tar.gz
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
+    name_template: "zbpq_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+
+checksum:
+  name_template: "zbpq_checksums.txt"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^ci:"
+      - "fix typo"
+      - "Merge pull request"
+      - "Merge branch"
+      - "go mod tidy"
+
+release:
+  prerelease: auto

@@ -1,0 +1,62 @@
+{
+  "RT_GROUP_ICON": {
+    "APP": {
+      "0000": [
+        "icon.png",
+        "icon16.png"
+      ]
+    }
+  },
+  "RT_MANIFEST": {
+    "#1": {
+      "0409": {
+        "identity": {
+          "name": "ZeroBot-Plugin-QQOfficial",
+          "version": "1.10.22.2401"
+        },
+        "description": "",
+        "minimum-os": "vista",
+        "execution-level": "as invoker",
+        "ui-access": false,
+        "auto-elevate": false,
+        "dpi-awareness": "system",
+        "disable-theming": false,
+        "disable-window-filtering": false,
+        "high-resolution-scrolling-aware": false,
+        "ultra-high-resolution-scrolling-aware": false,
+        "long-path-aware": false,
+        "printer-driver-isolation": false,
+        "gdi-scaling": false,
+        "segment-heap": false,
+        "use-common-controls-v6": false
+      }
+    }
+  },
+  "RT_VERSION": {
+    "#1": {
+      "0000": {
+        "fixed": {
+          "file_version": "1.10.22.2401",
+          "product_version": "v1.10.22",
+          "timestamp": "2026-03-14T15:13:59+08:00"
+        },
+        "info": {
+          "0409": {
+            "Comments": "QQ Official Bot based on ZeroBot-Plugin",
+            "CompanyName": "FloatTech",
+            "FileDescription": "ZeroBot-Plugin-QQOfficial",
+            "FileVersion": "1.10.22.2401",
+            "InternalName": "",
+            "LegalCopyright": "© 2020 - 2026 FloatTech. All Rights Reserved.",
+            "LegalTrademarks": "",
+            "OriginalFilename": "ZBPQ.EXE",
+            "PrivateBuild": "",
+            "ProductName": "ZeroBot-Plugin-QQOfficial",
+            "ProductVersion": "v1.10.22",
+            "SpecialBuild": ""
+          }
+        }
+      }
+    }
+  }
+}
