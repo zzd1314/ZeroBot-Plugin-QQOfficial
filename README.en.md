@@ -295,8 +295,7 @@ Restart and let the bot receive a message again after changing the mapping.
 5. For button callbacks, set `official.intents` to `100663296`.
 6. Restart the bot after changing `config.json`.
 
-> A stable egress IP is recommended. Use a fixed proxy or run `tools/ipwatch`
-> to get notified when the IP changes.
+> A stable egress IP is recommended. Use a fixed proxy if the IP changes frequently.
 
 ---
 
@@ -397,14 +396,6 @@ A: Yes. Set `mode` to `qq` and configure `ws` / `wss`.
 ```bash
 # Driver and configuration tests
 go test ./driver/official/ ./driver/selector/ -v
-
-# Egress IP watcher
-go test ./tools/ipwatch/ -v
-
-# Local mock end-to-end test
-go run ./tools/officialmock
-# in another terminal
-go run . -c config.official.mock.json
 ```
 
 Release:

@@ -305,8 +305,7 @@ QQ 官方机器人不提供真实 QQ 号。推荐两种方式：
 5. 需要按钮回调时，把 `official.intents` 改为 `100663296`（群/私聊事件 + 互动事件）。
 6. 修改 `config.json` 后重启机器人。
 
-> 平台要求出口 IP 稳定。家宽 IP 变化时可使用固定出口代理（见下文），
-> 或运行 `tools/ipwatch` 在 IP 变化时提醒。
+> 平台要求出口 IP 稳定。家宽 IP 变化时可使用固定出口代理（见下文）。
 
 ---
 
@@ -407,14 +406,6 @@ A：可以。把 `mode` 改为 `qq` 并配置 `ws` / `wss` 即可切回个人 QQ
 ```bash
 # 驱动与配置测试
 go test ./driver/official/ ./driver/selector/ -v
-
-# 出口 IP 监测工具
-go test ./tools/ipwatch/ -v
-
-# 本地 mock 端到端验证
-go run ./tools/officialmock
-# 另一个终端
-go run . -c config.official.mock.json
 ```
 
 发布新版本：

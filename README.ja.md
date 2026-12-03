@@ -296,8 +296,7 @@ QQ 公式 Bot は実際の QQ 番号を提供しません。次のいずれか�
 5. ボタンコールバックを使う場合は `official.intents` を `100663296` に変更
 6. `config.json` を変更したら Bot を再起動
 
-> 出口 IP は安定している必要があります。固定プロキシを使用するか、
-> `tools/ipwatch` で IP 変化を通知できます。
+> 出口 IP は安定している必要があります。IP が頻繁に変わる場合は固定プロキシを使用してください。
 
 ---
 
@@ -398,14 +397,6 @@ A：はい。`mode` を `qq` にして `ws` / `wss` を設定してください�
 ```bash
 # ドライバーと設定のテスト
 go test ./driver/official/ ./driver/selector/ -v
-
-# 出口 IP 監視ツール
-go test ./tools/ipwatch/ -v
-
-# ローカル mock による E2E テスト
-go run ./tools/officialmock
-# 別ターミナル
-go run . -c config.official.mock.json
 ```
 
 リリース：
