@@ -12,15 +12,10 @@ jobs:
     name: gomod2nix update
     runs-on: ubuntu-latest
     steps:
-      - name: Set up nix
-        uses: cachix/install-nix-action@v27
-        with:
-          nix_path: nixpkgs=channel:nixos-unstable
-
       - name: Set up Go
         uses: actions/setup-go@master
         with:
-          go-version: "^1.26"
+          go-version: "1.26.x"
 
       - name: Check out code into the Go module directory
         uses: actions/checkout@master
@@ -30,7 +25,8 @@ jobs:
 
       - name: gomod2nix update
         run: |
-          nix run github:nix-community/gomod2nix
+          go install github.com/nix-community/gomod2nix@latest
+          "$(go env GOPATH)/bin/gomod2nix"
       - name: Commit back
         if: ${{ !github.head_ref }}
         continue-on-error: true
